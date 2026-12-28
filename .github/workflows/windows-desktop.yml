@@ -36,6 +36,7 @@ jobs:
         run: |
           $p = Start-Process -FilePath "$PWD/publish/slicer-no-supports.exe" -ArgumentList "--smoke-test" -PassThru
           if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "Desktop startup test timed out" }
+          if (Test-Path publish/smoke-test.txt) { Get-Content publish/smoke-test.txt } else { Write-Output "No diagnostic log generated." }
           if ($p.ExitCode -ne 0) { throw "Desktop startup returned $($p.ExitCode)" }
       - name: Upload compiled Windows application
         if: always() && hashFiles('publish/slicer-no-supports.exe') != ''

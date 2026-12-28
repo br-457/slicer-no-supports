@@ -24,6 +24,8 @@ internal sealed class SlicerWindow : Form
     private readonly WebView2 view = new() { Dock = DockStyle.Fill };
     private readonly bool smoke;
     private readonly string profile;
+    private const string AppUrl = "https://slicer.local/index.html";
+    private string phase = "startup";
     private System.Windows.Forms.Timer? watchdog;
     internal int TestExitCode { get; private set; } = 1;
 
@@ -46,9 +48,13 @@ internal sealed class SlicerWindow : Form
     {
         try
         {
+            phase = "create WebView2 profile";
             Directory.CreateDirectory(profile);
+            phase = "create WebView2 environment";
             var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: profile);
+            phase = "initialize WebView2 control";
             await view.EnsureCoreWebView2Async(environment);
+            phase = "configure embedded page";
             var core = view.CoreWebView2;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
@@ -58,7 +64,7 @@ internal sealed class SlicerWindow : Form
             core.NewWindowRequested += (_, e) => { e.Handled = true; };
             core.NavigationStarting += (_, e) =>
             {
-                if (!e.Uri.Equals("about:blank", StringComparison.OrdinalIgnoreCase))
+                if (!e.Uri.Equals(AppUrl, StringComparison.OrdinalIgnoreCase) && !e.Uri.Equals("about:blank", StringComparison.OrdinalIgnoreCase))
                     e.Cancel = true;
             };
             // The UI is fully embedded; it needs no web connections.
@@ -66,7 +72,8 @@ internal sealed class SlicerWindow : Form
             core.AddWebResourceRequestedFilter("https://*", CoreWebView2WebResourceContext.All);
             core.WebResourceRequested += (_, e) =>
             {
-                e.Response = environment.CreateWebResourceResponse(new MemoryStream(), 403, "Offline", "");
+                if (!e.Request.Uri.StartsWith("https://slicer.local/", StringComparison.OrdinalIgnoreCase))
+                    e.Response = environment.CreateWebResourceResponse(new MemoryStream(), 403, "Offline", "");
             };
             core.WebMessageReceived += OnSave;
             core.NavigationCompleted += async (_, e) =>
@@ -76,7 +83,7 @@ internal sealed class SlicerWindow : Form
                     Fail("The embedded slicer page failed to load: " + e.WebErrorStatus);
                     return;
                 }
-                if (smoke) await CheckUi();
+                if (smoke && core.Source.Equals(AppUrl, StringComparison.OrdinalIgnoreCase)) await CheckUi();
             };
             if (smoke)
             {
@@ -87,11 +94,16 @@ internal sealed class SlicerWindow : Form
             using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SlicerDesktop.App.html")
                 ?? throw new InvalidOperationException("The slicer HTML is missing.");
             using var reader = new StreamReader(stream, Encoding.UTF8);
-            core.NavigateToString(await reader.ReadToEndAsync());
+            var content = Path.Combine(profile, "Content");
+            Directory.CreateDirectory(content);
+            File.WriteAllText(Path.Combine(content, "index.html"), await reader.ReadToEndAsync(), new UTF8Encoding(false));
+            core.SetVirtualHostNameToFolderMapping("slicer.local", content, CoreWebView2HostResourceAccessKind.DenyCors);
+            phase = "navigate embedded HTML";
+            core.Navigate(AppUrl);
         }
         catch (Exception ex)
         {
-            Fail("The slicer could not start. Ensure the Microsoft Edge WebView2 Runtime is installed.\n\n" + ex.Message);
+            Fail("The slicer could not start during " + phase + ". Ensure the Microsoft Edge WebView2 Runtime is installed.\n\n" + ex.ToString());
         }
     }
 
@@ -100,6 +112,7 @@ internal sealed class SlicerWindow : Form
         watchdog?.Stop();
         if (smoke)
         {
+            try { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "smoke-test.txt"), phase + ": " + message); } catch { }
             Console.Error.WriteLine(message);
             TestExitCode = 1;
             Close();
@@ -115,14 +128,15 @@ internal sealed class SlicerWindow : Form
     {
         try
         {
+            phase = "validate embedded UI";
             var json = await view.CoreWebView2.ExecuteScriptAsync("""
               (() => {
                 const expected = ['file','canvas','bedX','bedY','bedZ','printSpeed','travelSpeed','nozzleTemp','bedTemp','infill','gcode','export'];
-                if (!expected.every(id => document.getElementById(id))) return false;
-                if (document.getElementById('supported').textContent !== '288.0 mm²') return false;
+                if (!expected.every(id => document.getElementById(id))) return 'Missing fields: ' + expected.filter(id => !document.getElementById(id)).join(',') + ' title=' + document.title;
+                if (document.getElementById('supported').textContent !== '288.0 mm²') return 'Unexpected preview: ' + document.getElementById('supported').textContent;
                 const m = SlicerLab.box(0,0,0,10,10,1);
                 const r = SlicerLab.gcode(m,{bedX:220,bedY:220,nozzleTemp:205,infill:20});
-                if (!r.text.includes('M109 S205') || r.stats.layers !== 5) return false;
+                if (!r.text.includes('M109 S205') || r.stats.layers !== 5) return 'G-code check failed';
                 try { SlicerLab.gcode(SlicerLab.demo(), {bedX:25}); return false; }
                 catch (e) { if (!e.message.includes('does not fit')) return false; }
                 return true;
@@ -133,6 +147,7 @@ internal sealed class SlicerWindow : Form
                 Fail("Embedded UI test failed: " + json);
                 return;
             }
+            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "smoke-test.txt"), "PASS: WebView2 desktop, embedded UI, slicing and bed limits.");
             Console.WriteLine("WebView2 desktop smoke test: embedded UI, slicing and bed limits passed.");
             watchdog?.Stop();
             TestExitCode = 0;
@@ -143,7 +158,7 @@ internal sealed class SlicerWindow : Form
 
     private void OnSave(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
-        if (smoke || e.Source != "about:blank") return;
+        if (smoke || !e.Source.Equals(AppUrl, StringComparison.OrdinalIgnoreCase)) return;
         try
         {
             using var message = JsonDocument.Parse(e.WebMessageAsJson);
