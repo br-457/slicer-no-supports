@@ -36,3 +36,17 @@ test('ASCII STL parses',()=>{
   let t='solid box\n'+S.box(2,3,4,4,6,8).map(tri=>'facet normal 0 0 0\nouter loop\n'+tri.map(v=>'vertex '+v.join(' ')).join('\n')+'\nendloop\nendfacet').join('\n')+'\nendsolid box';
   assert.deepEqual(S.bounds(S.parseSTL(new TextEncoder().encode(t).buffer)).size,[2,3,4]);
 });
+test('basic G-code exports whole model with temperatures and speeds',()=>{
+ const r=S.gcode(S.box(0,0,0,10,10,1),{height:.2,printSpeed:40,travelSpeed:100,nozzleTemp:205,bedTemp:60,infill:15});
+ assert.equal(r.stats.layers,5);assert(r.stats.paths>5);assert(r.stats.filamentMm>0);
+ assert(r.text.includes('M109 S205'));assert(r.text.includes('M190 S60'));assert(r.text.includes('F2400'));assert(r.text.includes('F6000'));assert(r.text.includes('M104 S0'));
+ assert(!r.text.includes('NaN'));assert(r.text.includes('M83'));
+});
+test('G-code warns on the cantilever and rejects an oversized model',()=>{
+ assert(S.gcode(S.demo()).stats.overhangRows>0);
+ assert.throws(()=>S.gcode(S.demo(),{bedX:25}),/does not fit/);
+});
+test('infill changes amount of extrusion for tall box',()=>{
+ const m=S.box(0,0,0,10,10,3);
+ assert(S.gcode(m,{infill:80}).stats.filamentMm > S.gcode(m,{infill:10}).stats.filamentMm);
+});

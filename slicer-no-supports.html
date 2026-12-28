@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>slicer-no-supports</title>
+<style>
+:root{color-scheme:dark;--bg:#10141b;--panel:#1b222d;--line:#303b48;--text:#e6edf5;--muted:#a1acbb;--accent:#70e1c4;--wave:#ffc36a;--red:#f6818b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif}header{height:auto;min-height:74px;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);background:#141a22}h1{font-size:21px;letter-spacing:-.7px;margin:0}h1 span{color:var(--accent)}p{margin:5px 0;color:var(--muted);line-height:1.55}.pill{font-size:11px;letter-spacing:.6px;text-transform:uppercase;border:1px solid #695438;color:var(--wave);background:#30271d;padding:7px 10px;border-radius:20px;white-space:nowrap}main{max-width:1450px;margin:auto;padding:20px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.side{display:flex;flex-direction:column;gap:14px}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fieldgrid label{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.fieldgrid input{width:100%;min-width:0;background:#111720;border:1px solid #405265;border-radius:7px;color:var(--text);padding:7px 8px;font-variant-numeric:tabular-nums}.fieldgrid input:invalid{border-color:var(--red)}#gcodeStatus{font-size:12px;line-height:1.55;white-space:pre-line}.export-actions{display:grid;gap:9px}.section{border-bottom:1px solid var(--line);padding-bottom:17px}.section:last-child{border:0;padding:0}h2{font-size:13px;margin:0 0 12px;font-weight:650;color:#d9e3ed}button,input,select{font:inherit}button,.upload{border:1px solid #405265;border-radius:8px;color:var(--text);background:#253141;padding:10px 12px;cursor:pointer;font-weight:600;display:inline-flex;justify-content:center;align-items:center;text-align:center;gap:7px}button:hover,.upload:hover{border-color:var(--accent)}.primary{background:var(--accent);border:0;color:#09241e}.full{width:100%}.upload input{position:absolute;width:1px;height:1px;opacity:0}.upload{width:100%}.upload:focus-within{outline:2px solid var(--accent)}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.modelname{overflow-wrap:anywhere;font-weight:600;margin:10px 0 3px}.small{font-size:12px;color:var(--muted)}.inputrow{margin-bottom:13px}.inputrow label{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;color:#c5cfdb}.val{font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}input[type=range]{width:100%;margin:0;accent-color:var(--accent)}.view{min-width:0;display:flex;flex-direction:column;gap:13px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.switch{display:flex;gap:3px;border:1px solid var(--line);padding:3px;border-radius:9px;background:#121821}.switch button{padding:7px 10px;border:0;background:none;color:var(--muted);font-size:12px}.switch button.active{background:#324050;color:white}.viewport{position:relative;background:#111720;border:1px solid #303b48;border-radius:12px;overflow:hidden;height:465px}.viewport canvas{display:block;width:100%;height:100%;touch-action:none}.captiontop{position:absolute;top:14px;left:15px;pointer-events:none;color:#b1bfce;font-size:12px}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{background:#141b25;border:1px solid var(--line);border-radius:9px;padding:12px}.stat b{display:block;font-size:23px;margin-top:3px;letter-spacing:-.7px}.wave{color:var(--wave)}.ok{color:var(--accent)}.bad{color:var(--red)}.notice{border-left:3px solid var(--wave);background:#2c2520;color:#f5d9b2;padding:11px 13px;border-radius:7px;font-size:12px;line-height:1.55}.notice strong{color:#ffdc9b}#error{color:var(--red);font-size:12px;min-height:0}#error:empty{display:none}.row{display:flex;gap:8px;align-items:center}.row button{flex:1}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:12px}.viewport{height:360px}.side{display:grid;grid-template-columns:1fr 1fr}.side .section:last-child{grid-column:1/-1}.section{border:0;padding:0}.panel{padding:14px}header{padding:15px}.stats{gap:6px}.stat{padding:9px}.stat b{font-size:18px}}@media(max-width:440px){.side{display:flex}.viewport{height:300px}h1{font-size:18px}.pill{font-size:9px}.stats{grid-template-columns:1fr}}
+</style></head>
+<body><header><div><h1>slicer<span>-no-supports</span></h1><p>Universal 3D toolpath experiment</p></div><div class="pill">v0.2 · experimental</div></header>
+<main><aside class="panel side">
+<div class="section"><h2>Model</h2><label class="upload">↑ Open STL <input id="file" type="file" accept=".stl,model/stl"></label><p class="modelname" id="modelname">90° cantilever demo</p><p class="small" id="dimensions"></p><button class="full" id="demo">Load 90° demo</button><p id="error" role="alert"></p></div>
+<div class="section"><h2>Layer &amp; toolpath</h2>
+<div class="inputrow"><label for="layer">Layer position <span class="val" id="layerV"></span></label><input id="layer" type="range" min="0.1" max="14.9" step="0.1" value="12.1"></div>
+<div class="inputrow"><label for="height">Layer height <span class="val" id="heightV"></span></label><input id="height" type="range" min=".1" max=".4" step=".05" value=".2"></div>
+<div class="inputrow"><label for="spacing">Path spacing <span class="val" id="spacingV"></span></label><input id="spacing" type="range" min=".4" max="3" step=".1" value="1"></div>
+<div class="inputrow"><label for="amplitude">Wave height <span class="val" id="amplitudeV"></span></label><input id="amplitude" type="range" min="0" max="1.5" step=".05" value=".45"></div>
+<div class="inputrow"><label for="wavelength">Wavelength <span class="val" id="wavelengthV"></span></label><input id="wavelength" type="range" min=".5" max="8" step=".1" value="3"></div>
+<button class="full primary" id="recompute">Recalculate paths</button></div>
+<div class="section"><h2>Print settings</h2><div class="fieldgrid">
+<div><label for="printSpeed">Print speed (mm/s)</label><input id="printSpeed" type="number" min="5" max="120" value="45"></div>
+<div><label for="travelSpeed">Travel (mm/s)</label><input id="travelSpeed" type="number" min="10" max="200" value="120"></div>
+<div><label for="nozzleTemp">Nozzle (°C)</label><input id="nozzleTemp" type="number" min="170" max="250" value="200"></div>
+<div><label for="bedTemp">Bed (°C)</label><input id="bedTemp" type="number" min="0" max="100" value="55"></div>
+<div><label for="infill">Infill (%)</label><input id="infill" type="number" min="0" max="100" value="20"></div>
+<div><label for="width">Line width (mm)</label><input id="width" type="number" min=".2" max=".9" step=".01" value=".42"></div>
+<div><label for="filament">Filament Ø (mm)</label><input id="filament" type="number" min="1.5" max="3" step=".01" value="1.75"></div>
+<div><label for="skins">Top/bottom layers</label><input id="skins" type="number" min="1" max="6" value="3"></div>
+<div><label for="bedX">Bed X (mm)</label><input id="bedX" type="number" min="20" max="500" value="220"></div>
+<div><label for="bedY">Bed Y (mm)</label><input id="bedY" type="number" min="20" max="500" value="220"></div>
+<div><label for="bedZ">Max Z (mm)</label><input id="bedZ" type="number" min="10" max="500" value="250"></div>
+</div></div>
+<div class="section export-actions"><button class="primary full" id="gcode">Slice &amp; export G-code</button><p id="gcodeStatus" role="status" class="small"></p><button class="full" id="export">Export wave preview JSON</button><p class="small">G-code: generic Marlin-style planar output. Wave preview is experimental and not exported as machine instructions.</p></div>
+</aside>
+<section class="panel view"><div class="toolbar"><div><h2 style="margin:0 0 3px">Toolpath preview</h2><span class="small" id="pathCount"></span></div><div class="row"><div class="switch" aria-label="Path mode"><button class="active" id="wave" aria-pressed="true">Wave</button><button id="flat" aria-pressed="false">Planar</button></div><div class="switch" aria-label="Camera"><button id="iso" class="active" aria-pressed="true">3D</button><button id="top" aria-pressed="false">Top</button></div></div></div>
+<div class="viewport"><canvas id="canvas" aria-label="Cross section and 3D toolpath visualization"></canvas><div class="captiontop" id="caption"></div></div>
+<div class="legend"><span><i class="dot" style="background:#70e1c4"></i>Supported area</span><span><i class="dot" id="waveDot" style="background:#ffc36a"></i><span id="waveLegend">Wave candidate</span></span><span><i class="dot" style="background:#f6818b"></i>Unanchored</span><span><i class="dot" style="background:#52677b"></i>Previous layer</span></div>
+<div class="stats"><div class="stat"><span class="small">Supported area</span><b class="ok" id="supported">—</b></div><div class="stat"><span class="small">Wave candidate area</span><b class="wave" id="candidate">—</b></div><div class="stat"><span class="small">Unanchored area</span><b class="bad" id="unanchored">—</b></div></div>
+<div class="notice" id="notice"></div></section></main>
+<script>
+/* Printer-independent geometry and experimental toolpath preview. */
+(function(root,factory){
+  const api=factory(); if(typeof module==='object'&&module.exports)module.exports=api; else root.SlicerLab=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  const EPS=1e-7, LIMIT=50000;
+  function box(x0,y0,z0,x1,y1,z1){
+    const p=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+    return [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]].map(t=>t.map(i=>p[i]));
+  }
+  function demo(){return [...box(0,0,0,12,24,12),...box(0,0,12,36,24,15)];}
+  function bounds(mesh){
+    if(!mesh.length)throw Error('Empty mesh');
+    let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    for(const tri of mesh)for(const p of tri)for(let k=0;k<3;k++){
+      if(!Number.isFinite(p[k]))throw Error('Invalid vertex');
+      min[k]=Math.min(min[k],p[k]);max[k]=Math.max(max[k],p[k]);
+    }
+    return {min,max,size:max.map((v,k)=>v-min[k])};
+  }
+  function parseSTL(buffer){
+    const dv=new DataView(buffer); let mesh=[];
+    const count=buffer.byteLength>=84?dv.getUint32(80,true):0;
+    if(count>0 && 84+count*50===buffer.byteLength){
+      if(count>LIMIT)throw Error('STL exceeds '+LIMIT+' triangles');
+      for(let i=0;i<count;i++){
+        const start=84+i*50+12,tri=[];
+        for(let v=0;v<3;v++)tri.push([0,1,2].map(k=>dv.getFloat32(start+v*12+k*4,true)));
+        mesh.push(tri);
+      }
+    }else{
+      const data=new TextDecoder().decode(buffer);
+      const pattern=/\bvertex\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)/gi;let m,tri=[];
+      while((m=pattern.exec(data))){
+        tri.push(m.slice(1).map(Number));if(tri.length===3){mesh.push(tri);tri=[];}
+        if(mesh.length>LIMIT)throw Error('STL exceeds '+LIMIT+' triangles');
+      }
+      if(tri.length)throw Error('Incomplete STL facet');
+    }
+    const b=bounds(mesh);
+    if(b.size.some(n=>n<EPS))throw Error('Model must have nonzero X, Y and Z dimensions');
+    if(b.size.some(n=>n>10000))throw Error('Model exceeds 10,000 mm preview limits');
+    return mesh.map(tri=>tri.map(p=>p.map((v,k)=>v-b.min[k])));
+  }
+  function cut(mesh,z){
+    let segments=[];
+    for(const tri of mesh){
+      let pts=[];
+      for(let i=0;i<3;i++){
+        let a=tri[i],b=tri[(i+1)%3];
+        if((a[2]<=z&&b[2]>z)||(b[2]<=z&&a[2]>z)){
+          let f=(z-a[2])/(b[2]-a[2]);pts.push([a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1]),z]);
+        }
+      }
+      if(pts.length===2&&Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])>EPS)segments.push(pts);
+    }return segments;
+  }
+  function spans(segments,y){
+    let hits=[];
+    for(const [a,b] of segments){
+      if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y)){
+        hits.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]));
+      }
+    }
+    hits.sort((a,b)=>a-b);let list=[];
+    for(let i=0;i+1<hits.length;i+=2)if(hits[i+1]-hits[i]>EPS)list.push([hits[i],hits[i+1]]);
+    return {list,open:hits.length%2!==0};
+  }
+  function wave(start,end,y,z,a,w){
+    const len=Math.abs(end-start),n=Math.max(2,Math.min(400,Math.ceil(len/w*12)));
+    return Array.from({length:n+1},(_,i)=>{
+      let t=i/n;return [start+(end-start)*t,y,z+a*Math.sin(Math.PI*len*t/w)**2];
+    });
+  }
+  function plan(mesh,opts={}){
+    const b=bounds(mesh),h=Number(opts.height??.2),z=Number(opts.z??12.1),spacing=Number(opts.spacing??1),amplitude=Number(opts.amplitude??.45),wavelength=Number(opts.wavelength??3);
+    if(![h,z,spacing,amplitude,wavelength].every(Number.isFinite)||h<=0||spacing<=0||amplitude<0||wavelength<=0)throw Error('Invalid slicing parameters');
+    if(z<=b.min[2]||z>=b.max[2])throw Error('Choose a layer within the model');
+    const current=cut(mesh,z),bed=z-h<=b.min[2]+EPS,previous=bed?[]:cut(mesh,z-h);
+    const step=Math.max(spacing,b.size[1]/180),paths=[],stats={supported:0,candidate:0,unanchored:0,openRows:0,maxOverhang:0,rows:0};
+    const add=(kind,x0,x1,y,points)=>{if(Math.abs(x1-x0)<=EPS)return;paths.push({kind,points:points||[[x0,y,z],[x1,y,z]]});stats[kind]+=Math.abs(x1-x0)*step;};
+    for(let y=b.min[1]+step/2;y<b.max[1];y+=step){
+      stats.rows++;
+      const cur=spans(current,y),prev=bed?cur:spans(previous,y);
+      if(cur.open||prev.open){stats.openRows++;continue;}
+      for(const [lo,hi] of cur.list){
+        const anchors=prev.list.map(([a,c])=>[Math.max(a,lo),Math.min(c,hi)]).filter(([a,c])=>c-a>EPS);
+        if(!anchors.length){add('unanchored',lo,hi,y);continue;}
+        let last=lo;
+        for(const [a,c] of anchors){
+          if(a-last>EPS){
+            // Preview a candidate only if directly adjacent to a supported span.
+            let start=a,end=last;
+            stats.maxOverhang=Math.max(stats.maxOverhang,a-last);
+            add('candidate',start,end,y,wave(start,end,y,z,amplitude,wavelength));
+          }
+          add('supported',a,c,y);last=c;
+        }
+        if(hi-last>EPS){stats.maxOverhang=Math.max(stats.maxOverhang,hi-last);add('candidate',last,hi,y,wave(last,hi,y,z,amplitude,wavelength));}
+      }
+    }
+    return {z,height:h,spacing:step,amplitude,wavelength,bounds:b,current,previous,paths,stats,simulationOnly:true};
+  }
+  // Join plane/triangle intersection segments into closed perimeter loops.
+  function contours(segments){
+    const key=p=>p.slice(0,2).map(v=>Math.round(v*100000)).join(',');
+    const adjacency=new Map(),edges=segments.map((p,i)=>({p,i,key:p.map(key)})),used=new Set();
+    for(const e of edges)for(const k of e.key){if(!adjacency.has(k))adjacency.set(k,[]);adjacency.get(k).push(e);}
+    const loops=[];
+    for(const e of edges){
+      if(used.has(e.i))continue;
+      used.add(e.i);const points=[e.p[0],e.p[1]],start=e.key[0];let end=e.key[1];
+      while(end!==start){
+        const next=(adjacency.get(end)||[]).find(x=>!used.has(x.i));
+        if(!next)throw Error('Open mesh contour. Repair STL before G-code export.');
+        used.add(next.i);const k=next.key[0]===end?1:0;points.push(next.p[k]);end=next.key[k];
+      }
+      if(points.length>=4){points[points.length-1]=points[0];loops.push(points);}
+    }return loops;
+  }
+  function gcode(mesh,config={}){
+    const defaults={height:.2,width:.42,filament:1.75,printSpeed:45,travelSpeed:120,nozzleTemp:200,bedTemp:55,infill:20,bedX:220,bedY:220,bedZ:250,skins:3};
+    const o={...defaults,...config};
+    for(const [k,v] of Object.entries(defaults))if(!Number.isFinite(o[k]))throw Error('Invalid '+k);
+    const limits={height:[.08,.4],width:[.2,.9],filament:[1.5,3],printSpeed:[5,120],travelSpeed:[10,200],nozzleTemp:[170,250],bedTemp:[0,100],infill:[0,100],bedX:[20,500],bedY:[20,500],bedZ:[10,500],skins:[1,6]};
+    for(const [k,[a,b]] of Object.entries(limits))if(o[k]<a||o[k]>b)throw Error(k+' outside prototype limits');
+    const b=bounds(mesh),margin=5,n=Math.ceil(b.size[2]/o.height);
+    if(b.size[0]+2*margin+o.width>o.bedX||b.size[1]+2*margin+o.width>o.bedY||b.size[2]+.3>o.bedZ)throw Error('Model does not fit configured build volume with margins');
+    if(n>2000)throw Error('Too many layers for this prototype');
+    if(b.size[2]<.08)throw Error('Model is too thin for this prototype');
+    const f=v=>Number(v.toFixed(5)).toString(),area=Math.PI*(o.filament/2)**2;
+    const out=['; slicer-no-supports — GENERIC MARLIN-STYLE PLANAR PROTOTYPE','; Not tested on a physical printer. Review in a G-code viewer and adapt to the target machine.','; No supports generated. Wave preview is not exported.','; model: '+b.size.map(v=>f(v)).join(' x ')+' mm','G21 ; millimeters','G90 ; absolute XYZ','M83 ; relative extrusion','M140 S'+f(o.bedTemp),'M104 S'+f(o.nozzleTemp),'G28 ; home','M190 S'+f(o.bedTemp),'M109 S'+f(o.nozzleTemp),'G92 E0'];
+    let paths=0,extruded=0,seconds=0,previous=null,overhangRows=0;
+    for(let i=0;i<n;i++){
+      const low=i*o.height,high=Math.min(b.size[2],low+o.height),lh=high-low,z=high+b.min[2],mid=(low+high)/2+b.min[2];
+      if(lh<1e-8)continue;
+      const segments=cut(mesh,mid),loops=contours(segments),pathsForLayer=[];
+      for(const points of loops)pathsForLayer.push({kind:'WALL',points});
+      const dense=i<o.skins||i>=n-o.skins,density=dense?100:o.infill;
+      if(density>0){
+        const flip=i%2===1,exchange=p=>flip?[p[1],p[0],p[2]]:p;
+        const scan=segments.map(seg=>seg.map(exchange)),min=flip?b.min[0]:b.min[1],max=flip?b.max[0]:b.max[1],spacing=o.width*100/density;
+        let row=0;
+        for(let y=min+spacing/2;y<max;y+=spacing,row++){
+          const slice=spans(scan,y);if(slice.open)throw Error('Open mesh scanline');
+          for(const [a,c] of slice.list){
+            let start=a+o.width*.5,end=c-o.width*.5;if(end-start<.05)continue;
+            let points=[[start,y,mid],[end,y,mid]].map(exchange);if(row%2)points.reverse();
+            pathsForLayer.push({kind:dense?'SKIN':'INFILL',points});
+          }
+        }
+      }
+      // Sample prior nominal layer for a conservative overhang warning.
+      if(i>0){
+        const prior=cut(mesh,Math.max(b.min[2]+EPS,mid-o.height));
+        const step=Math.max(o.width,b.size[1]/100);
+        for(let y=b.min[1]+step/2;y<b.max[1];y+=step){
+          const a=spans(segments,y).list,p=spans(prior,y).list;
+          if(a.some(([lo,hi])=>!p.some(([l,r])=>lo>=l-o.width*.55&&hi<=r+o.width*.55)))overhangRows++;
+        }
+      }
+      out.push(';LAYER:'+i,';Z:'+f(z));
+      for(const path of pathsForLayer){
+        if(++paths>250000)throw Error('Toolpath limit exceeded');
+        const toBed=p=>[p[0]-b.min[0]+margin,p[1]-b.min[1]+margin,z];
+        const pts=path.points.map(toBed),start=pts[0];
+        // Small Z lift during travel; no printer-specific retraction or firmware macros.
+        const lift=z+.2;
+        if(lift>o.bedZ)throw Error('Travel exceeds build height');
+        out.push(';TYPE:'+path.kind,'G0 Z'+f(lift)+' F'+f(Math.min(600,o.travelSpeed*60)),'G0 X'+f(start[0])+' Y'+f(start[1])+' F'+f(o.travelSpeed*60),'G0 Z'+f(z)+' F'+f(Math.min(600,o.travelSpeed*60)));
+        if(previous)seconds+=Math.hypot(start[0]-previous[0],start[1]-previous[1])/o.travelSpeed;
+        let last=start;
+        for(const p of pts.slice(1)){
+          const d=Math.hypot(p[0]-last[0],p[1]-last[1]);if(d<EPS)continue;
+          const e=d*o.width*lh/area;extruded+=e;seconds+=d/o.printSpeed;
+          out.push('G1 X'+f(p[0])+' Y'+f(p[1])+' E'+f(e)+' F'+f(o.printSpeed*60));last=p;
+        }
+        previous=last;
+      }
+    }
+    out.push('M104 S0','M140 S0','M107','M84','; END');
+    return {text:out.join('\n')+'\n',stats:{layers:n,paths,filamentMm:extruded,estimatedMotionSeconds:seconds,overhangRows}};
+  }
+  return {box,demo,bounds,parseSTL,cut,spans,wave,plan,contours,gcode};
+});
+
+</script><script>
+'use strict';
+const S=SlicerLab,$=id=>document.getElementById(id);
+let mesh=S.demo(),name='90° cantilever demo',result=null,mode='wave',camera='iso',queued=false;
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+const values=['layer','height','spacing','amplitude','wavelength']; const printFields=['printSpeed','travelSpeed','nozzleTemp','bedTemp','infill','width','filament','skins','bedX','bedY','bedZ'];
+function options(){return {z:+$('layer').value,height:+$('height').value,spacing:+$('spacing').value,amplitude:+$('amplitude').value,wavelength:+$('wavelength').value};}
+function load(m,n,demo=false){mesh=m;name=n;const b=S.bounds(m),step=Math.max(.001,Math.min(.1,b.size[2]/250));$('layer').min=step/2;$('layer').max=b.max[2]-step/2;$('layer').step='any';$('layer').value=demo?12.1:b.size[2]/2;$('modelname').textContent=n;$('dimensions').textContent=b.size.map(v=>v.toFixed(1)).join(' × ')+' mm · '+m.length.toLocaleString()+' triangles';$('error').textContent='';recompute();}
+function recompute(){queued=false;const o=options();for(const id of values)$ (id+'V').textContent=(+$(id).value).toFixed(2)+' mm';try{result=S.plan(mesh,o);$('error').textContent='';for(const k of ['supported','candidate','unanchored'])$(k).textContent=result.stats[k].toFixed(1)+' mm²';$('pathCount').textContent=result.paths.length+' paths · layer Z '+result.z.toFixed(2)+' mm';$('notice').textContent='';const b=document.createElement('strong');b.textContent='Simulation only. ';$('notice').append(b,document.createTextNode('Orange paths are experimental candidates, not verified support-free paths. Longest candidate extension: '+result.stats.maxOverhang.toFixed(1)+' mm. '+(result.stats.openRows?result.stats.openRows+' open scanlines skipped. ':'')+'No collision, extrusion, thermal or structural validation. Do not send this preview to a printer.'));draw();}catch(e){result=null;$('error').textContent=e.message;for(const k of ['supported','candidate','unanchored'])$(k).textContent='—';$('pathCount').textContent='No layer preview';$('notice').textContent='Choose valid layer settings.';draw();}}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(recompute);}}
+function draw(){
+ const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);let W=rect.width,H=rect.height;
+ ctx.clearRect(0,0,W,H);if(!result)return;
+ const b=result.bounds,max=Math.max(...b.size,1),c=b.size.map((v,i)=>b.min[i]+v/2);
+ const raw=p=>camera==='top'?[p[0]-c[0],-(p[1]-c[1])]:[(p[0]-c[0])*.88-(p[1]-c[1])*.64,((p[0]-c[0])*.33+(p[1]-c[1])*.44)-(p[2]-c[2])*.92];
+ const corners=[];for(const x of [b.min[0],b.max[0]])for(const y of [b.min[1],b.max[1]])for(const z of [b.min[2],b.max[2]+result.amplitude])corners.push(raw([x,y,z]));
+ let minX=Math.min(...corners.map(p=>p[0])),maxX=Math.max(...corners.map(p=>p[0])),minY=Math.min(...corners.map(p=>p[1])),maxY=Math.max(...corners.map(p=>p[1]));
+ const s=Math.max(.01,Math.min((W-70)/Math.max(1,maxX-minX),(H-80)/Math.max(1,maxY-minY)));const project=p=>{let [x,y]=raw(p);return [W/2+(x-(minX+maxX)/2)*s,H/2+(y-(minY+maxY)/2)*s]};
+ function line(points,color,width=1,dash=[]){if(points.length<2)return;ctx.beginPath();for(let i=0;i<points.length;i++){let p=project(points[i]);i?ctx.lineTo(...p):ctx.moveTo(...p);}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);}
+ const grid=Math.max(1,Math.pow(10,Math.floor(Math.log10(max/5))));let count=0;for(let x=0;x<=b.size[0]+.01&&count<60;x+=grid,count++)line([[x,0,0],[x,b.size[1],0]],'#273645');count=0;for(let y=0;y<=b.size[1]+.01&&count<60;y+=grid,count++)line([[0,y,0],[b.size[0],y,0]],'#273645');
+ if(camera==='iso'){const stride=Math.max(1,Math.ceil(mesh.length/1200));for(let i=0;i<mesh.length;i+=stride)line([...mesh[i],mesh[i][0]],'#36495e88',.7);}
+ for(const seg of result.previous)line(seg,'#53677b',2,[5,4]);
+ for(const p of result.paths){const color={supported:'#70e1c4',candidate:mode==='wave'?'#ffc36a':'#f6818b',unanchored:'#f6818b'}[p.kind];const points=mode==='flat'?p.points.map(v=>[v[0],v[1],result.z]):p.points;line(points,color,p.kind==='candidate'?2:1.4,p.kind==='unanchored'?[3,3]:[]);}
+ for(const seg of result.current)line(seg,'#d9e7f2a0',1.25);
+ const o=[0,0,0];line([o,[max*.13,0,0]],'#dc6d79',2);line([o,[0,max*.13,0]],'#70e1c4',2);if(camera==='iso')line([o,[0,0,max*.13]],'#73a7ff',2);
+ $('caption').textContent=(camera==='iso'?'Isometric':'Top XY')+' · '+(mode==='wave'?'Non-planar wave':'Planar comparison')+' · Z '+result.z.toFixed(2)+' mm';
+}
+function toggle(ids,selected){ids.forEach(id=>{$(id).classList.toggle('active',id===selected);$(id).setAttribute('aria-pressed',String(id===selected));});}
+for(const id of values)$(id).addEventListener('input',schedule);
+$('recompute').onclick=recompute;$('demo').onclick=()=>load(S.demo(),'90° cantilever demo',true);
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>20*1024*1024)throw Error('STL larger than 20 MB');load(S.parseSTL(await f.arrayBuffer()),f.name);}catch(error){$('error').textContent=error.message;}finally{e.target.value='';}};
+for(const id of ['wave','flat'])$(id).onclick=()=>{mode=id;toggle(['wave','flat'],id);$('waveDot').style.background=id==='wave'?'#ffc36a':'#f6818b';$('waveLegend').textContent=id==='wave'?'Wave candidate':'Unsupported planar area';draw();};
+for(const id of ['iso','top'])$(id).onclick=()=>{camera=id;toggle(['iso','top'],id);draw();};
+$('export').onclick=()=>{if(!result)return;const data={...result,model:name,mode,paths:result.paths.map(p=>({...p,points:mode==='flat'?p.points.map(v=>[v[0],v[1],result.z]):p.points})),warning:'GEOMETRY SIMULATION ONLY — NOT MACHINE CODE'};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='toolpath-preview.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('gcode').onclick=()=>{
+ const status=$('gcodeStatus');
+ const config={height:+$('height').value};
+ for(const k of printFields){if(!$(k).checkValidity()||$(k).value===''){status.textContent='Invalid '+k+' setting.';$(k).focus();return;}config[k]=+$(k).value;}
+ status.textContent='Slicing all layers…';$('gcode').disabled=true;
+ requestAnimationFrame(()=>setTimeout(()=>{
+   try{
+     const r=S.gcode(mesh,config),st=r.stats;
+     const summary=st.layers+' layers · '+st.paths+' paths · '+(st.filamentMm/1000).toFixed(2)+' m filament · '+Math.ceil(st.estimatedMotionSeconds/60)+' min estimated (motion only).';
+     const warning=st.overhangRows?' WARNING: unsupported overhangs were detected. This output contains no supports.':'';
+     status.textContent=summary+warning;
+     if(!confirm('Generic experimental planar G-code; review and adapt to your printer before use. Wave paths are not exported.'+warning+'\n\nSave the G-code file?'))return;
+     const blob=new Blob([r.text],{type:'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+     a.href=url;a.download=name.replace(/\.stl$/i,'').replace(/[^a-zA-Z0-9_-]+/g,'-')+'.gcode';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+   }catch(e){status.textContent=e.message;}finally{$('gcode').disabled=false;}
+ },0));
+};
+new ResizeObserver(draw).observe(canvas);load(mesh,name,true);
+</script></body></html>

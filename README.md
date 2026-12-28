@@ -1,25 +1,30 @@
 # slicer-no-supports
 
-A **printer-independent, experimental slicer mockup** for exploring 90° overhangs and non-planar wave toolpaths. It runs locally in a browser; no libraries, drivers, accounts or printer are necessary.
+A **printer-independent, experimental 3D slicer** with a 90° overhang demo, non-planar wave visualization and basic planar G-code export.
 
 ## Run
 
-Clone or download the repository and open `index.html` in a modern browser. Start with the included 90° cantilever model, or open a binary/ASCII STL. Files are processed locally. The controls select a cross-section, nominal layer height, scanline spacing, wave height and wavelength. Switch between 3D/top views and planar/wave paths. Export the selected preview as JSON.
+- **[Standalone HTML](slicer-no-supports.html):** Download and open in a modern browser. Works offline.
+- **[Windows x64 EXE](slicer-no-supports.exe):** Portable launcher. It extracts the same embedded HTML to a unique temporary file and opens it in your default browser. No installation or server. This unsigned prototype is not a native GUI and has not been run on a Windows machine in this development environment.
+- Development: open `index.html` with `engine.js` in the same folder.
 
-## How it works
+## Features
 
-- Intersects triangles with the selected Z plane and the preceding layer's plane.
-- Constructs horizontal scanline intervals with an even-odd rule.
-- Compares the intervals to identify supported areas, adjacent candidate overhangs and entirely unanchored intervals.
-- Generates illustrative rising and falling Z paths from candidate edges. Unanchored regions remain flagged rather than being presented as solved.
-- Reports approximate sampled areas, not predicted support material or real printability.
+- ASCII / binary STL import, processed locally.
+- Interactive 3D and top-view layer preview, supported/unanchored classification, adjustable wave height and wavelength.
+- Adjustable print speed, travel speed, nozzle and bed temperature, layer height, line width, filament diameter, infill, top/bottom layers and **manual bed X/Y and build Z dimensions**.
+- Full-model generic Marlin-style **planar** G-code: perimeter loops, alternating rectilinear infill, global top/bottom skin layers, relative extrusion, travel lifts, volume checks, temperature commands and rough motion stats.
+- Experimental non-planar paths export to JSON for analysis. They are **not included in executable G-code**.
 
-This is a geometry experiment, **not an implementation of any proprietary slicer or a proven 90° printing process**. There is no executable G-code, extrusion calculation, nozzle model, collision avoidance, adhesion model, path ordering or printer integration. Do not use the JSON as machine instructions. The wave candidates may lie outside the requested solid, sag, or collide in a real print. Open/overlapping/broken meshes may produce inaccurate scanlines. STL coordinates are interpreted as millimeters; the model is translated to the origin. Preview is limited to 50,000 triangles, 180 scanline rows, and one selected layer.
+## Limitations
 
-## Test
+This is a geometry prototype, not a fully validated printer slicer or proven 90° support-free process. Generic G-code requires review and adaptation to the actual printer; it is not guaranteed compatible with proprietary firmware. No physical printer tests have been performed. There is no support generation, advanced path ordering, proper polygon offsetting, extrusion calibration, retraction, purge, acceleration management, local shell classification, collision checking or material/adhesion model. The output has one perimeter; simple skin is global rather than per-surface. Do not send wave JSON to a printer. Overhang warnings are approximate. Open, broken or overlapping mesh geometry may fail. STL units are assumed to be mm. Preview is limited to 50,000 triangles, 180 scanline rows, and one selected layer; G-code export processes the full model up to 2,000 layers and 250,000 paths.
+
+## Development
 
 ```sh
 node --test engine.test.js
+python build_windows.py
 ```
 
-Future work: robust polygon reconstruction, physical deposition constraints, progressive anchoring, validated collision checking, full multi-layer planning and machine-specific profiles.
+The Python builder uses GNU binutils (`as`, `objcopy`, `nm`) on Linux and creates the standalone HTML and self-contained x64 Windows launcher from the inspectable `windows-launcher.s` source. The EXE has no network code and requires no administrator privileges.
