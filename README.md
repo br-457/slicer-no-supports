@@ -4,8 +4,8 @@ A **printer-independent, experimental 3D slicer** with a 90Â° overhang demo, non
 
 ## Run
 
+- **[Windows desktop EXE](https://github.com/br-457/slicer-no-supports/releases):** Download the newest Windows x64 release asset once the Windows build completes. It opens the complete slicer in its own application window, not in an external browser. The UI is embedded in the EXE; the .NET runtime is bundled. Microsoft's Edge WebView2 Runtime must be installed (normally present on Windows 11). The executable is unsigned.
 - **[Standalone HTML](slicer-no-supports.html):** Download and open in a modern browser. Works offline.
-- **[Windows x64 EXE](slicer-no-supports.exe):** Portable launcher. It extracts the same embedded HTML to a unique temporary file and opens it in your default browser. No installation or server. This unsigned prototype is not a native GUI and has not been run on a Windows machine in this development environment.
 - Development: open `index.html` with `engine.js` in the same folder.
 
 ## Features
@@ -24,7 +24,7 @@ This is a geometry prototype, not a fully validated printer slicer or proven 90Â
 
 ```sh
 node --test engine.test.js
-python build_windows.py
+dotnet publish desktop/SlicerDesktop.csproj -c Release -r win-x64 -o publish
 ```
 
-The Python builder uses GNU binutils (`as`, `objcopy`, `nm`) on Linux and creates the standalone HTML and self-contained x64 Windows launcher from the inspectable `windows-launcher.s` source. The EXE has no network code and requires no administrator privileges.
+The desktop app uses .NET 8 WinForms and Microsoft WebView2 to render the identical embedded standalone HTML. File export uses a native Save As dialog. GitHub Actions compiles the Windows x64 EXE, runs an actual startup smoke test and publishes the release on success. No server, printer connection, administrator privileges or external browser window is required. The Windows build is not yet a physical printer test.

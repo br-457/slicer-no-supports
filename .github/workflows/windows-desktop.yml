@@ -1,0 +1,54 @@
+name: Build Windows desktop EXE
+on:
+  push:
+    branches: [main]
+    paths:
+      - desktop/**
+      - engine.js
+      - index.html
+      - slicer-no-supports.html
+      - .github/workflows/windows-desktop.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Test slicing engine
+        run: node --test engine.test.js
+      - name: Publish self-contained Windows x64 executable
+        run: dotnet publish desktop/SlicerDesktop.csproj -c Release -r win-x64 -o publish
+      - name: Verify executable exists
+        shell: pwsh
+        run: |
+          $exe = Get-Item publish/slicer-no-supports.exe
+          if ($exe.Length -lt 1000000) { throw "Expected a self-contained desktop application" }
+          Get-FileHash $exe.FullName -Algorithm SHA256
+      - name: Launch actual Windows app smoke test
+        id: smoke
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "$PWD/publish/slicer-no-supports.exe" -ArgumentList "--smoke-test" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "Desktop startup test timed out" }
+          if ($p.ExitCode -ne 0) { throw "Desktop startup returned $($p.ExitCode)" }
+      - name: Upload compiled Windows application
+        if: always() && hashFiles('publish/slicer-no-supports.exe') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: slicer-no-supports-windows-x64
+          path: publish/slicer-no-supports.exe
+          if-no-files-found: error
+      - name: Publish GitHub release
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v0.3.0-$($env:GITHUB_RUN_NUMBER)"
+          gh release create $tag "publish/slicer-no-supports.exe" "slicer-no-supports.html" --title "slicer-no-supports desktop $tag" --notes "Windows x64 desktop WebView2 app. The HTML and EXE use the same embedded slicer. WebView2 Runtime required. Experimental planar G-code and wave preview only; not tested on a physical printer." --prerelease
